@@ -55,6 +55,9 @@
       GAME_OVER: "GAME_OVER",
     };
 
+    const CLOUD_FUNCTION_URL = "PLACEHOLDER_CLOUD_FUNCTION_URL";
+    const SERVER_URL = "PLACEHOLDER_SERVER_URL";
+
     const canvas = document.getElementById("gameField");
     const ctxt = canvas.getContext("2d");
     const seedInput = document.getElementById("seedTextBox");
@@ -126,7 +129,7 @@
       uiState = UIState.PLAYING;
     }
 
-    function openLobby() {
+    async function openLobby() {
       mode = "multi";
       seedError = "";
       uiState = UIState.LOBBY;
@@ -136,55 +139,70 @@
       positionSeedInput();
       seedInput.style.display = "block";
 
-      network.connect({
-        onSeedGenerated: (seed) => {
-          mySeed = seed;
-        },
-        onInvalidSeed: () => {
-          seedError = "Incorrect seed. Please try again!";
-        },
-        onGameInit: (initState, assignedSide) => {
-          side = assignedSide;
-          sessionId = initState.sessionId;
-          lastMultiKey = "";
-          multiStarted = false;
-          seedInput.style.display = "none";
-          canvas.style.cursor = "auto";
+      try {
+        const res = await fetch(CLOUD_FUNCTION_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "start" })
+        });
 
-          const paddleIdx = (side === "left" ? 0 : 1);
-          const p = initState.paddles[paddleIdx];
-          localPaddle = new Paddle(p.getX(), p.getY(), p.getWidth(), p.getHeight(), "", p.getType(), p.getSpeed());
+        if (res.ok) {
+          network.connect({
+            onSeedGenerated: (seed) => {
+              mySeed = seed;
+            },
+            onInvalidSeed: () => {
+              seedError = "Incorrect seed. Please try again!";
+            },
+            onGameInit: (initState, assignedSide) => {
+              side = assignedSide;
+              sessionId = initState.sessionId;
+              lastMultiKey = "";
+              multiStarted = false;
+              seedInput.style.display = "none";
+              canvas.style.cursor = "auto";
 
-          const now = performance.now();
-          buffer = [
-            { state: initState, timestamp: now },
-            { state: initState, timestamp: now },
-          ];
-          uiState = UIState.PLAYING;
-        },
-        onGameState: (state) => {
-          buffer.push({ state, timestamp: performance.now() });
-          multiStarted = state.started;
+              const paddleIdx = (side === "left" ? 0 : 1);
+              const p = initState.paddles[paddleIdx];
+              localPaddle = new Paddle(p.getX(), p.getY(), p.getWidth(), p.getHeight(), "", p.getType(), p.getSpeed());
 
-          if (localPaddle) {
-            const paddleIdx = (side === "left" ? 0 : 1);
-            const serverY = state.paddles[paddleIdx].getY();
-            const diff = serverY - localPaddle.getY();
+              const now = performance.now();
+              buffer = [
+                { state: initState, timestamp: now },
+                { state: initState, timestamp: now },
+              ];
+              uiState = UIState.PLAYING;
+            },
+            onGameState: (state) => {
+              buffer.push({ state, timestamp: performance.now() });
+              multiStarted = state.started;
 
-            localPaddle.setSpeed(state.paddles[paddleIdx].getSpeed());
+              if (localPaddle) {
+                const paddleIdx = (side === "left" ? 0 : 1);
+                const serverY = state.paddles[paddleIdx].getY();
+                const diff = serverY - localPaddle.getY();
 
-            if (lastMultiKey === "") {
-              localPaddle.setY(Math.abs(diff) < 1 ? serverY : localPaddle.getY() + diff * 0.25);
-            } else if (Math.abs(diff)) {
-              localPaddle.setY(localPaddle.getY() + diff * 0.3);
-            }
-          }
-        },
-        onWinner: (whoWon) => {
-          winnerText = whoWon === "you" ? "You win!" : "You lose.";
-          uiState = UIState.GAME_OVER;
-        },
-      });
+                localPaddle.setSpeed(state.paddles[paddleIdx].getSpeed());
+
+                if (lastMultiKey === "") {
+                  localPaddle.setY(Math.abs(diff) < 1 ? serverY : localPaddle.getY() + diff * 0.25);
+                } else if (Math.abs(diff)) {
+                  localPaddle.setY(localPaddle.getY() + diff * 0.3);
+                }
+              }
+            },
+            onWinner: (whoWon) => {
+              winnerText = whoWon === "you" ? "You win!" : "You lose.";
+              uiState = UIState.GAME_OVER;
+            },
+          }, SERVER_URL);
+        } else {
+          console.log(res.status);
+          ctxt.fillText("Failed to start server. Refresh page and try again.", w / 2, h / 2 + h / 3)
+        }
+      } catch (err) {
+        console.error(err);
+      }
     }
 
     function handleContinue() {
