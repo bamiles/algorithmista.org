@@ -1,0 +1,8 @@
+# Dependencies
+node_modules/
+
+# Vite build outputs
+dist/
+
+# Environment variables
+.env
