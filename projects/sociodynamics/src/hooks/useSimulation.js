@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createBackend } from '../engine';
+import { createBackend } from '../features/engine';
 import { buildExportAnalytics } from '../features/analytics/analytics';
 
 export function useSimulation({ showToast }) {
