@@ -21,8 +21,12 @@ export class ClientHandler {
     }
   }
 
-  checkSeed(seed, dimensions) {
-    this.#socket?.emit("seed check", seed, dimensions);
+  disconnect() {
+    this.#socket?.emit("left lobby");
+  }
+
+  checkSeed(seed) {
+    this.#socket?.emit("seed check", seed);
   }
 
   sendInput(sessionId, key) {
@@ -33,8 +37,8 @@ export class ClientHandler {
     this.#socket?.emit("surrender", sessionId);
   }
 
-  restart(sessionId, dimensions) {
-    this.#socket?.emit("restart", sessionId, dimensions);
+  restart(sessionId) {
+    this.#socket?.emit("restart", sessionId);
   }
 
   #deJSON(state) {
