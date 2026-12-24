@@ -22,7 +22,7 @@ export class ClientHandler {
   }
 
   disconnect() {
-    this.#socket?.emit("left lobby");
+    this.#socket?.disconnect();
   }
 
   checkSeed(seed) {
