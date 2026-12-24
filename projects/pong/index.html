@@ -4,9 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Impongsible</title>
-    <style>
+  <style>
+    @font-face {
+      font-family: "Modern Future";
+      src: url("./fonts/Modern Future.otf") format("opentype");
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+    * {
+      box-sizing: border-box;
+    }
     body {
-      background-color: black;
+      background-color: #000000;
+      color: #f8fafc;
+      font-family: "Modern Future", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       margin: 0;
       overflow: hidden;
       display: flex;
@@ -14,54 +26,316 @@
       align-items: center;
       height: 100vh;
     }
-    canvas {
-      display: block;
+    .game-container {
+      position: relative;
       max-width: 100vw;
       max-height: 100vh;
       aspect-ratio: 16 / 9;
     }
-    #seedTextBox {
-      position: absolute;
-      display: none;
-      box-sizing: border-box;
-      border: 2px solid #2563eb;
-      border-radius: 8px;
-      outline: none;
-      background: #ffffff;
-      color: #1e293b;
-      font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 0 12px;
-      margin: 0;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      background: rgba(0, 0, 0, 0.55);
+    }
+    .overlay.hidden {
+      display: none;
+    }
+    .overlay h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .overlay p {
+      margin: 0;
+      font-size: clamp(1rem, 1.8vw, 1.35rem);
+      color: #cbd5e1;
+    }
+    .error-text {
+      color: #f87171;
+      min-height: 1.4em;
+      font-size: 0.95rem;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .btn-row button {
+      white-space: nowrap;
+    }
+    button {
+      position: relative;
+      isolation: isolate;
+      background: #e61e21;
+      color: #f8fafc;
+      border: none;
+      border-radius: 0;
+      padding: 14px 34px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      clip-path: polygon(
+        12px 0,
+        100% 0,
+        100% calc(100% - 12px),
+        calc(100% - 12px) 100%,
+        0 100%,
+        0 12px
+      );
+      transition: transform 0.1s ease, background 0.12s ease, color 0.12s ease;
+    }
+    button::before {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      background: #1c0708; 
+      z-index: -1;
+      clip-path: polygon(
+        11px 0,
+        100% 0,
+        100% calc(100% - 11px),
+        calc(100% - 11px) 100%,
+        0 100%,
+        0 11px
+      );
+      transition: background 0.12s ease;
+    }
+    button:hover {
+      background: #ff6b6e; 
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+    button:hover::before {
+      background: #e61e21;
+    }
+    button:active {
+      transform: translateY(0) scale(0.97);
+    }
+    button.danger {
+      background: #ff6b6e;
+      color: #ffffff;
+    }
+    button.danger::before {
+      background: #6b0f12;
+    }
+    button.danger:hover::before {
+      background: #b91c1c;
+    }
+    #controlsBtn {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      background: transparent;
+      color: #94a3b8;
+      border: 1.5px solid #475569;
+    }
+    #controlsBtn:hover {
+      background: #1c0708;
+      border-color: #e61e21;
+      color: #f8fafc;
+      transform: none;
+    }
+    .controls-panel {
+      background: #0a0a0c;
+      border: 2px solid #e61e21;
+      padding: 28px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      min-width: min(380px, 85%);
+    }
+    .controls-panel h2 {
+      margin: 0;
+      font-size: 1.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #f8fafc;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 12px 32px;
+      width: 100%;
+      font-size: 1rem;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    kbd {
+      display: inline-block;
+      min-width: 44px;
+      padding: 6px 10px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: #f8fafc;
+      background: #1c0708;
+      border: 1.5px solid #e61e21;
+    }
+    #lobbyBackBtn {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: transparent;
+      color: #94a3b8;
+      border: 1.5px solid #475569;
+    }
+    #lobbyBackBtn:hover {
+      background: #1c0708;
+      border-color: #e61e21;
+      color: #f8fafc;
+      transform: none;
+    }
+    #seedTextBox {
+      width: min(350px, 85%);
+      padding: 14px 18px;
+      border: 2px solid #475569;
+      border-radius: 0;
+      outline: none;
+      background: #0a0a0c;
+      color: #f8fafc;
+      caret-color: #e61e21;
+      font-size: 1rem;
+      font-family: inherit;
+      letter-spacing: 0.08em;
+      text-align: center;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    #seedTextBox::placeholder {
+      color: #64748b;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+    }
+
     #seedTextBox:focus {
-      border-color: #1d4ed8;
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+      border-color: #e61e21;
+      background: #1c0708;
+      box-shadow: none;
     }
   </style>
 </head>
 <body>
-  <canvas id="gameField"></canvas>
-  <input type="text" id="seedTextBox" />
+  <div class="game-container">
+    <canvas id="gameField"></canvas>
+
+    <!-- Main Menu -->
+    <div id="menuScreen" class="overlay">
+      <h1>Impongsible</h1>
+      <div class="btn-row">
+        <button id="playSoloBtn">Solo</button>
+        <button id="playMultiBtn">Multi</button>
+      </div>
+      <button id="controlsBtn">Controls</button>
+    </div>
+
+    <!-- Controls Screen -->
+    <div id="controlsScreen" class="overlay hidden">
+      <div class="controls-panel">
+        <h2>Controls</h2>
+        <div class="controls-grid">
+          <span>Left Paddle Up</span>   <kbd>Q</kbd>
+          <span>Left Paddle Down</span> <kbd>A</kbd>
+          <span>Right Paddle Up</span>  <kbd>P</kbd>
+          <span>Right Paddle Down</span><kbd>L</kbd>
+          <span>Open / Close Menu</span><kbd>ESC</kbd>
+        </div>
+        <button id="closeControlsBtn">Back</button>
+      </div>
+    </div>
+
+    <!-- Multiplayer Lobby -->
+    <div id="lobbyScreen" class="overlay hidden">
+      <button id="lobbyBackBtn" aria-label="Back to Main Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <p id="mySeedText">Generating seed...</p>
+      <input type="text" id="seedTextBox" placeholder="Enter your opponent's seed..." />
+      <button id="startMultiBtn">Start</button>
+      <p id="seedErrorText" class="error-text"></p>
+      <p id="serverErrorText" class="error-text"></p>
+    </div>
+
+    <!-- Pause / Escape Menu -->
+    <div id="pauseScreen" class="overlay hidden">
+      <h1 id="pauseTitle">Paused</h1>
+      <div class="btn-row">
+        <button id="surrenderBtn" class="danger">Give Up</button>
+        <button id="continueBtn">Continue</button>
+      </div>
+    </div>
+
+    <!-- Game Over -->
+    <div id="gameOverScreen" class="overlay hidden">
+      <h1 id="gameOverTitle">Game Over</h1>
+      <div class="btn-row">
+        <button id="gameOverMenuBtn">Main Menu</button>
+        <button id="endRestartBtn">Restart</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
-    import { Ball, Button, Paddle } from "./objects.mjs";
-    import { Game } from "./game.mjs";
+    import { Ball, Paddle } from "./objects_test.mjs";
+    import { Game } from "./game_test.mjs";
     import { ClientHandler } from "./client-handler.mjs";
 
     const UIState = {
       MENU: "MENU",
+      CONTROLS: "CONTROLS",
       LOBBY: "LOBBY",
       PLAYING: "PLAYING",
       PAUSED: "PAUSED",
       GAME_OVER: "GAME_OVER",
-    };
+    };    
 
     const CLOUD_FUNCTION_URL = "PLACEHOLDER_CLOUD_FUNCTION_URL";
     const SERVER_URL = "PLACEHOLDER_SERVER_URL";
 
     const canvas = document.getElementById("gameField");
     const ctxt = canvas.getContext("2d");
-    const seedInput = document.getElementById("seedTextBox");
     const network = new ClientHandler();
+
+    // DOM elements
+    const screens = {
+      [UIState.MENU]: document.getElementById("menuScreen"),
+      [UIState.CONTROLS]: document.getElementById("controlsScreen"),
+      [UIState.LOBBY]: document.getElementById("lobbyScreen"),
+      [UIState.PAUSED]: document.getElementById("pauseScreen"),
+      [UIState.GAME_OVER]: document.getElementById("gameOverScreen"),
+    };
+    const seedInput = document.getElementById("seedTextBox");
+    const mySeedText = document.getElementById("mySeedText");
+    const seedErrorText = document.getElementById("seedErrorText");
+    const serverErrorText = document.getElementById("serverErrorText");
+    const pauseTitle = document.getElementById("pauseTitle");
+    const surrenderBtn = document.getElementById("surrenderBtn");
+    const gameOverTitle = document.getElementById("gameOverTitle");
+    const endRestartBtn = document.getElementById("endRestartBtn");
 
     // App state
     let uiState = UIState.MENU;
@@ -70,46 +344,36 @@
     let side = null;
     let sessionId = null;
     let winnerText = "";
-    let mySeed = null;
-    let seedError = "";
     let buffer = [];
-    let lastMultiKey = "";
+    let lastMultiKey = "stop";
     let localPaddle = null;
     let lastFrameTime = 0;
     let multiStarted = false;
-
-    // Input & UI layout
     const pressedKeys = new Set();
-    let ui = {};
 
-    function initLayout() {
-      const w = canvas.width;
-      const h = canvas.height;
+    const flashes = {
+      topBorder: { alpha: 0, x: 0 },
+      botBorder: { alpha: 0, x: 0 },
+      leftPaddle: { alpha: 0, offsetY : 0},
+      rightPaddle: { alpha: 0, offsetY : 0},
+    };
+    let prevBallVx = 0;
+    let prevBallVy = 0;
 
-      ui = {
-        playSoloBtn: new Button(ctxt, w / 2 - w / 8, h / 2, w / 10, h / 8),
-        playMultiBtn: new Button(ctxt, w / 2 + w / 40, h / 2, w / 10, h / 8),
-        startMultiBtn: new Button(ctxt, w / 2 - w / 20, h / 2 + h / 8, w / 10, h / 8),
-        surrenderBtn: new Button(ctxt, w / 2 - w / 80 - w / 8, h / 2, w / 8, h / 8),
-        continueBtn: new Button(ctxt, w / 2 + w / 80, h / 2, w / 8, h / 8),
-        endRestartBtn: new Button(ctxt, w / 2 - w / 12, h / 2, w / 6, h / 8),
-        textBox: {
-          x: w / 2 - w / 9,
-          y: h / 2 - h / 40,
-          width: (14 / 60) * w,
-          height: 0.08 * h,
-          radius: 8,
-          placeholder: "Enter your opponent's seed here...",
-          value: "",
-          font: '16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-          textColor: "#1e293b",
-          placeholderColor: "#94a3b8",
-          backgroundColor: "#f8fafc",
-          borderColor: "#cbd5e1",
-          borderWidth: 2,
-          padding: 12,
-        },
-      };
+    function setUIState(nextState) {
+      uiState = nextState;
+      for (const [state, el] of Object.entries(screens)) {
+        el.classList.toggle("hidden", state !== nextState);
+      }
+
+      if (nextState === UIState.PAUSED) {
+        pauseTitle.style.display = mode === "single" ? "block" : "none";
+        surrenderBtn.textContent = mode === "single" ? "Give Up" : "Surrender";
+      } else if (nextState === UIState.GAME_OVER) {
+        gameOverTitle.textContent =
+          mode === "single" ? `Final Score: ${game.getScore()}` : winnerText;
+        endRestartBtn.textContent = mode === "single" ? "Restart" : "Re-challenge";
+      }
     }
 
     // --- Actions ---
@@ -126,18 +390,14 @@
 
       game = new Game("single", 0, balls, paddles, w, h);
       game.start();
-      uiState = UIState.PLAYING;
+      setUIState(UIState.PLAYING);
     }
 
     async function openLobby() {
       mode = "multi";
-      seedError = "";
-      uiState = UIState.LOBBY;
-
       seedInput.value = "";
-      seedInput.placeholder = "Enter your opponent's seed here...";
-      positionSeedInput();
-      seedInput.style.display = "block";
+      seedErrorText.textContent = "";
+      setUIState(UIState.LOBBY);
 
       try {
         const res = await fetch(CLOUD_FUNCTION_URL, {
@@ -149,56 +409,59 @@
         if (res.ok) {
           network.connect({
             onSeedGenerated: (seed) => {
-              mySeed = seed;
+              mySeedText.textContent = `Your seed: ${seed}`;
             },
             onInvalidSeed: () => {
-              seedError = "Incorrect seed. Please try again!";
+              if (serverErrorText.textContent != "") serverErrorText.textContent = "";
+              seedErrorText.textContent = "Incorrect seed. Please try again!";
             },
             onGameInit: (initState, assignedSide) => {
               side = assignedSide;
               sessionId = initState.sessionId;
-              lastMultiKey = "";
+              lastMultiKey = "stop";
               multiStarted = false;
-              seedInput.style.display = "none";
-              canvas.style.cursor = "auto";
+              seedInput.blur();
 
-              const paddleIdx = (side === "left" ? 0 : 1);
+              const paddleIdx = side === "left" ? 0 : 1;
               const p = initState.paddles[paddleIdx];
-              localPaddle = new Paddle(p.getX(), p.getY(), p.getWidth(), p.getHeight(), "", p.getType(), p.getSpeed());
+              localPaddle = new Paddle(
+                p.getX(), p.getY(), p.getWidth(), p.getHeight(), "", p.getType(), p.getSpeed()
+              );
 
               const now = performance.now();
               buffer = [
                 { state: initState, timestamp: now },
                 { state: initState, timestamp: now },
               ];
-              uiState = UIState.PLAYING;
+              setUIState(UIState.PLAYING);
             },
             onGameState: (state) => {
               buffer.push({ state, timestamp: performance.now() });
               multiStarted = state.started;
 
               if (localPaddle) {
-                const paddleIdx = (side === "left" ? 0 : 1);
+                const paddleIdx = side === "left" ? 0 : 1;
                 const serverY = state.paddles[paddleIdx].getY();
                 const diff = serverY - localPaddle.getY();
-
                 localPaddle.setSpeed(state.paddles[paddleIdx].getSpeed());
 
-                if (lastMultiKey === "") {
+                if (lastMultiKey === "stop") {
                   localPaddle.setY(Math.abs(diff) < 1 ? serverY : localPaddle.getY() + diff * 0.25);
-                } else if (Math.abs(diff)) {
+                } else if (Math.abs(diff) > 60) {
                   localPaddle.setY(localPaddle.getY() + diff * 0.3);
                 }
               }
             },
             onWinner: (whoWon) => {
               winnerText = whoWon === "you" ? "You win!" : "You lose.";
-              uiState = UIState.GAME_OVER;
+              clearInputs();
+              setUIState(UIState.GAME_OVER);
             },
           }, SERVER_URL);
         } else {
+          if (seedErrorText.textContent != "") seedErrorText.textContent = "";
+          serverErrorText.textContent = "Failed to start server. Refresh page and try again.";
           console.log(res.status);
-          ctxt.fillText("Failed to start server. Refresh page and try again.", w / 2, h / 2 + h / 3)
         }
       } catch (err) {
         console.error(err);
@@ -207,13 +470,14 @@
 
     function handleContinue() {
       if (mode === "single") game.unpause();
-      uiState = UIState.PLAYING;
+      setUIState(UIState.PLAYING);
     }
 
     function handleSurrender() {
+      clearInputs();
       if (mode === "single") {
         game.end(0);
-        uiState = UIState.GAME_OVER;
+        setUIState(UIState.GAME_OVER);
       } else {
         network.surrender(sessionId);
       }
@@ -223,55 +487,59 @@
       if (mode === "single") {
         startSoloGame();
       } else {
-        network.restart(sessionId, { width: canvas.width, height: canvas.height });
+        network.restart(sessionId);
       }
     }
 
-    function getCanvasCoords(e) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: ((e.clientX - rect.left) / rect.width) * canvas.width,
-        y: ((e.clientY - rect.top) / rect.height) * canvas.height,
-      };
+    function returnToMainMenu() {
+      clearInputs();
+      resetFlashes();
+      seedInput.blur();
+      network.disconnect();
+
+      mode = null;
+      game = null;
+      side = null;
+      sessionId = null;
+      localPaddle = null;
+      buffer = [];
+      multiStarted = false;
+
+      setUIState(UIState.MENU);
     }
 
-    function positionSeedInput() {
-      const tb = ui.textBox;
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = rect.width / canvas.width;
-      const scaleY = rect.height / canvas.height;
+    // --- Button & Keyboard Listeners (attached ONCE) ---
 
-      Object.assign(seedInput.style, {
-        left: `${rect.left + tb.x * scaleX}px`,
-        top: `${rect.top + tb.y * scaleY}px`,
-        width: `${tb.width * scaleX}px`,
-        height: `${tb.height * scaleY}px`,
-      });
-    }
-
-    window.addEventListener("resize", () => {
-      if (uiState === UIState.LOBBY) positionSeedInput();
+    document.getElementById("playSoloBtn").addEventListener("click", startSoloGame);
+    document.getElementById("playMultiBtn").addEventListener("click", openLobby);
+    document.getElementById("controlsBtn").addEventListener("click", () => {
+      setUIState(UIState.CONTROLS);
     });
+    document.getElementById("closeControlsBtn").addEventListener("click", () => {
+      setUIState(UIState.MENU);
+    });
+    document.getElementById("startMultiBtn").addEventListener("click", () => {
+      const parsed = parseInt(seedInput.value.trim(), 10);
+      network.checkSeed(parsed);
+    });
+    surrenderBtn.addEventListener("click", handleSurrender);
+    document.getElementById("continueBtn").addEventListener("click", handleContinue);
+    endRestartBtn.addEventListener("click", handleRestart);
+    document.getElementById("gameOverMenuBtn").addEventListener("click", returnToMainMenu);
+    document.getElementById("lobbyBackBtn").addEventListener("click", returnToMainMenu);
 
-    // --- Centralized Input Routing (attached ONCE) ---
-    canvas.addEventListener("click", (e) => {
-      const { x, y } = getCanvasCoords(e);
-
-      if (uiState === UIState.MENU) {
-        if (ui.playSoloBtn.isClicked(x, y)) startSoloGame();
-        else if (ui.playMultiBtn.isClicked(x, y)) openLobby();
-      } else if (uiState === UIState.LOBBY) {
-        if (ui.startMultiBtn.isClicked(x, y)) {
-          const parsed = parseInt(seedInput.value.trim(), 10);
-          network.checkSeed(parsed, { width: canvas.width, height: canvas.height });
-        }
-      } else if (uiState === UIState.PAUSED) {
-        if (ui.continueBtn.isClicked(x, y)) handleContinue();
-        else if (ui.surrenderBtn.isClicked(x, y)) handleSurrender();
-      } else if (uiState === UIState.GAME_OVER) {
-        if (ui.endRestartBtn.isClicked(x, y)) handleRestart();
+    function clearInputs() {
+      pressedKeys.clear();
+      if (mode === "single" && game) {
+        game.movePaddle("left", "");
+        game.movePaddle("right", "");
+      } else if (mode === "multi" && sessionId && lastMultiKey !== "stop") {
+        lastMultiKey = "stop";
+        network.sendInput(sessionId, "stop");
       }
-    });
+    }
+
+    window.addEventListener("blur", clearInputs);
 
     window.addEventListener("keydown", (e) => {
       if (uiState === UIState.LOBBY && document.activeElement === seedInput) {
@@ -284,23 +552,27 @@
       if (e.key === "Escape") {
         if (uiState === UIState.PLAYING) {
           if (mode === "single" && game?.hasStarted()) {
+            clearInputs();
             game.pause();
-            uiState = UIState.PAUSED;
-          } else if (mode === "multi" && buffer[0]?.state?.started) {
-            uiState = UIState.PAUSED;
+            setUIState(UIState.PAUSED);
+          } else if (mode === "multi" && multiStarted) {
+            clearInputs();
+            setUIState(UIState.PAUSED);
           }
         } else if (uiState === UIState.PAUSED) {
           handleContinue();
+        } else if (uiState === UIState.CONTROLS) {
+          setUIState(UIState.MENU);
         }
         return;
       }
 
-      pressedKeys.add(e.key);
+      pressedKeys.add(e.key.toLowerCase());
       syncPaddleInputs();
     });
 
     window.addEventListener("keyup", (e) => {
-      pressedKeys.delete(e.key);
+      pressedKeys.delete(e.key.toLowerCase());
       syncPaddleInputs();
     });
 
@@ -313,15 +585,14 @@
         game.movePaddle("left", leftDir);
         game.movePaddle("right", rightDir);
       } else if (mode === "multi" && sessionId) {
-        const upKey = (side === "left" ? "q" : "p");
-        const downKey = (side === "left" ? "a" : "l");
+        const upKey = side === "left" ? "q" : "p";
+        const downKey = side === "left" ? "a" : "l";
         const nextKey = pressedKeys.has(upKey)
           ? "paddleUp"
           : pressedKeys.has(downKey)
           ? "paddleDown"
-          : "";
+          : "stop";
 
-        // Only emit when input state actually changes
         if (nextKey !== lastMultiKey) {
           lastMultiKey = nextKey;
           network.sendInput(sessionId, nextKey);
@@ -329,41 +600,171 @@
       }
     }
 
-    // --- Shared Rendering Helpers ---
+    // --- Canvas Rendering ---
 
     function drawArena() {
       const w = canvas.width;
       const h = canvas.height;
-      ctxt.strokeStyle = "white";
+      const cx = w / 2;
+      const borderThickness = 4;
+      const accentWidth = 90;
 
-      // Top & bottom borders
-      ctxt.beginPath();
-      ctxt.moveTo(0, 0);
-      ctxt.lineTo(w, 0);
-      ctxt.moveTo(0, h);
-      ctxt.lineTo(w, h);
-      ctxt.stroke();
+      ctxt.save();
 
-      // Center net
-      ctxt.beginPath();
-      for (let i = 0; i < 100; i++) {
-        ctxt.moveTo(w / 2, (h / 100) * i + 1.5);
-        ctxt.lineTo(w / 2, (h / 100) * i + 4.5);
+      // 1. Top & bottom main rails (inset so they never clip)
+      ctxt.fillStyle = "#475569";
+      ctxt.fillRect(0, 0, w, borderThickness);
+      ctxt.fillRect(0, h - borderThickness, w, borderThickness);
+
+      // Sharp red center accents on top & bottom rails
+      ctxt.fillStyle = "#CECECE";
+      ctxt.fillRect(cx - accentWidth / 2, 0, accentWidth, borderThickness);
+      ctxt.fillRect(cx - accentWidth / 2, h - borderThickness, accentWidth, borderThickness);
+
+      // 2. Center net (continuous bold slanted dashes)
+      const innerHeight = h - borderThickness * 2;
+      const dashHeight = 22;
+      const dashGap = 18;
+      const dashWidth = 4;
+      const skew = 4;
+      const numDashes = 50;
+      const gap = (innerHeight - numDashes * dashHeight) / (numDashes + 1);
+
+      ctxt.fillStyle = "rgba(248, 250, 252, 0.22)";
+      for (let i = 0; i < numDashes; i++) {
+        const y = borderThickness + gap + i * (dashHeight + gap);
+
+        ctxt.beginPath();
+        ctxt.moveTo(cx - dashWidth / 2, y + skew);
+        ctxt.lineTo(cx + dashWidth / 2, y);
+        ctxt.lineTo(cx + dashWidth / 2, y + dashHeight - skew);
+        ctxt.lineTo(cx - dashWidth / 2, y + dashHeight);
+        ctxt.closePath();
+        ctxt.fill();
       }
-      ctxt.stroke();
+
+      ctxt.restore();
     }
 
     function drawCountdown(count) {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctxt.font = "60px serif";
-      ctxt.strokeStyle = "white";
-      ctxt.fillStyle = "white";
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const size = 104;
+      const x = cx - size / 2;
+      const y = cy - size / 2;
+
+      ctxt.save();
+
+      // Solid dark fill to cleanly mask the center net
+      ctxt.fillStyle = "#0a0a0c";
+      ctxt.fillRect(x, y, size, size);
+
+      // 2px Crimson Steel border
+      ctxt.strokeStyle = "#e61e21";
+      ctxt.lineWidth = 2;
+      ctxt.strokeRect(x, y, size, size);
+
+      // Sharp bright-red top & bottom accent strips (echoing the arena rails)
+      const accentW = 36;
+      ctxt.fillStyle = "#ff6b6e";
+      ctxt.fillRect(cx - accentW / 2, y - 1, accentW, 3);
+      ctxt.fillRect(cx - accentW / 2, y + size - 2, accentW, 3);
+
+      // Countdown number
+      ctxt.font = '60px "Modern Future", sans-serif';
+      ctxt.fillStyle = "#f8fafc";
       ctxt.textAlign = "center";
       ctxt.textBaseline = "middle";
-      ctxt.clearRect(w / 2 - w / 26, h / 2 - h / 14, w / 13, h / 7);
-      ctxt.strokeRect(w / 2 - w / 26, h / 2 - h / 14, w / 13, h / 7);
-      ctxt.fillText(count, w / 2, h / 2);
+      ctxt.fillText(count, cx, cy + 2); // +2px optical centering for Modern Future
+
+      ctxt.restore();
+    }
+
+    function resetFlashes() {
+      flashes.topBorder.alpha = 0;
+      flashes.botBorder.alpha = 0;
+      flashes.leftPaddle.alpha = 0;
+      flashes.rightPaddle.alpha = 0;
+      prevBallVx = 0;
+      prevBallVy = 0;
+    }
+
+    function updateFlashes(ball, paddles, dt) {
+      // Decay active flashes (~160ms fade)
+      const decay = dt * 6;
+      flashes.topBorder.alpha = Math.max(0, flashes.topBorder.alpha - decay);
+      flashes.botBorder.alpha = Math.max(0, flashes.botBorder.alpha - decay);
+      flashes.leftPaddle.alpha = Math.max(0, flashes.leftPaddle.alpha - decay);
+      flashes.rightPaddle.alpha = Math.max(0, flashes.rightPaddle.alpha - decay);
+
+      if (!ball) return;
+
+      const vx = ball.getVx();
+      const vy = ball.getVy();
+      const hitLeft = prevBallVx < 0 && vx > 0;
+      const hitRight = prevBallVx > 0 && vx < 0;
+
+      // Detect paddle hit (vx sign flip)
+      if (hitLeft && paddles[0]) {
+        flashes.leftPaddle = { alpha: 1, offsetY: ball.getY() - paddles[0].getY() };
+      } else if (hitRight && paddles[1]) {
+        flashes.rightPaddle = { alpha: 1, offsetY: ball.getY() - paddles[1].getY() };
+      }
+
+      if (!hitLeft && !hitRight) {
+        // Detect wall bounce (vy sign flip)
+        const wallMargin = Ball.RADIUS + 25;
+        if (prevBallVy < 0 && vy > 0 && ball.getY() <= wallMargin) {
+          flashes.topBorder = { alpha: 1, x: ball.getX() };
+        } else if (prevBallVy > 0 && vy < 0 && ball.getY() >= canvas.height - wallMargin) {
+          flashes.botBorder = { alpha: 1, x: ball.getX() };
+        }
+      }
+
+      prevBallVx = vx;
+      prevBallVy = vy;
+    }
+
+    function drawRailFlashes() {
+      const h = canvas.height;
+      const railThickness = 4;
+      const flashWidth = 110;
+
+      ctxt.save();
+      if (flashes.topBorder.alpha > 0) {
+        ctxt.fillStyle = `rgba(255, 255, 255, ${flashes.topBorder.alpha})`;
+        ctxt.fillRect(flashes.topBorder.x - flashWidth / 2, 0, flashWidth, railThickness);
+      }
+      if (flashes.botBorder.alpha > 0) {
+        ctxt.fillStyle = `rgba(255, 255, 255, ${flashes.botBorder.alpha})`;
+        ctxt.fillRect(flashes.botBorder.x - flashWidth / 2, h - railThickness, flashWidth, railThickness);
+      }
+      ctxt.restore();
+    }
+
+    function drawPaddleFlashes(paddles) {
+      const edgeWidth = 3;
+      const flashHeight = 48;
+
+      const drawEdgeFlash = (paddle, flash, isLeft) => {
+        if (!paddle || flash.alpha <= 0) return;
+
+        const py = paddle.getY();
+        const ph = paddle.getHeight();
+        const flashY = py + flash.offsetY;
+        const top = Math.max(py, flashY - flashHeight / 2);
+        const bottom = Math.min(py + ph, flashY + flashHeight / 2);
+        if (bottom <= top) return;
+
+        const edgeX = isLeft ? paddle.getX() + paddle.getWidth() - edgeWidth : paddle.getX();
+        ctxt.fillStyle = `rgba(255, 255, 255, ${flash.alpha})`;
+        ctxt.fillRect(edgeX, top, edgeWidth, bottom - top);
+      };
+
+      ctxt.save();
+      drawEdgeFlash(paddles[0], flashes.leftPaddle, true);
+      drawEdgeFlash(paddles[1], flashes.rightPaddle, false);
+      ctxt.restore();
     }
 
     function getInterpolatedMultiState(timestamp) {
@@ -382,9 +783,12 @@
         ...prev.state,
         balls: prev.state.balls.map((b, i) => {
           const nb = next.state.balls[i] || b;
-          const x = b.getX() + (nb.getX() - b.getX()) * alpha;
-          const y = b.getY() + (nb.getY() - b.getY()) * alpha;
-          return new Ball(x, y, b.getVx(), b.getVy());
+          return new Ball(
+            b.getX() + (nb.getX() - b.getX()) * alpha,
+            b.getY() + (nb.getY() - b.getY()) * alpha,
+            b.getVx(),
+            b.getVy()
+          );
         }),
         paddles: prev.state.paddles.map((p, i) => {
           const np = next.state.paddles[i] || p;
@@ -401,8 +805,6 @@
       };
     }
 
-    // --- Main Render Loop ---
-
     function render(timestamp) {
       const dt = lastFrameTime ? Math.min((timestamp - lastFrameTime) / 1000, Game.MAX_DT) : 0;
       lastFrameTime = timestamp;
@@ -411,41 +813,37 @@
       const h = canvas.height;
       ctxt.clearRect(0, 0, w, h);
 
-      if (uiState === UIState.MENU) {
-        ctxt.font = "48px serif";
-        ctxt.fillStyle = "white";
-        ctxt.textAlign = "center";
-        ctxt.fillText("Impongsible", w / 2, h / 2 - h / 10);
-        ui.playSoloBtn.draw("Solo", "30px serif");
-        ui.playMultiBtn.draw("Multi", "30px serif");
-      } else if (uiState === UIState.LOBBY) {
-        ctxt.font = "30px serif";
-        ctxt.fillStyle = "white";
-        ctxt.textAlign = "center";
-        if (mySeed) ctxt.fillText(`Your seed: ${mySeed}`, w / 2, h / 2 - h / 5);
-        if (seedError) ctxt.fillText(seedError, w / 2, h / 2 + h / 3);
-        ui.startMultiBtn.draw("Start", "30px serif");
-      } else {
-        // PLAYING, PAUSED, or GAME_OVER
+      if (uiState === UIState.PLAYING || uiState === UIState.PAUSED || uiState === UIState.GAME_OVER) {
         drawArena();
+        drawRailFlashes();
 
         if (mode === "single" && game) {
           if (game.hasEnded() && uiState !== UIState.GAME_OVER) {
-            uiState = UIState.GAME_OVER;
+            setUIState(UIState.GAME_OVER);
           }
           const state = game.getGameState();
-          ctxt.font = "30px serif";
+          ctxt.font = '30px "Modern Future", sans-serif';
           ctxt.fillStyle = "white";
           ctxt.textAlign = "right";
           ctxt.fillText(`Score: ${state.score}`, w - w / 20, h / 10);
 
+          updateFlashes(state.balls[0], state.paddles, dt);
           state.balls.forEach((b) => b.draw(ctxt));
           state.paddles.forEach((p) => p.draw(ctxt));
+          drawPaddleFlashes(state.paddles);
           if (state.countdown > 0) drawCountdown(state.countdown);
         } else if (mode === "multi") {
+          if (uiState === UIState.PLAYING && multiStarted && localPaddle) {
+            const upKey = side === "left" ? "q" : "p";
+            const downKey = side === "left" ? "a" : "l";
+            const dir = pressedKeys.has(upKey) ? "up" : pressedKeys.has(downKey) ? "down" : "";
+            localPaddle.setDirection(dir);
+            localPaddle.move(Game.HEIGHT, dt);
+          }
+
           const state = getInterpolatedMultiState(timestamp);
           if (state) {
-            ctxt.font = "30px serif";
+            ctxt.font = '30px "Modern Future", sans-serif';
             ctxt.fillStyle = "white";
             ctxt.textAlign = "left";
             ctxt.fillText(side === "left" ? "You" : "Opponent", w / 50, h / 15);
@@ -454,43 +852,27 @@
 
             state.balls.forEach((b) => b.draw(ctxt));
 
-            const paddleIdx = (side === "left" ? 0 : 1);
-            state.paddles.forEach((p, i) => {
-              if (i === paddleIdx && localPaddle) {
-                localPaddle.draw(ctxt);
-              } else {
-                p.draw(ctxt);
-              }
-            });
+            const paddleIdx = side === "left" ? 0 : 1;
+            const renderedPaddles = state.paddles.map((p, i) => 
+              i === paddleIdx && localPaddle ? localPaddle : p
+            );
+            updateFlashes(state.balls[0], renderedPaddles, dt);
+            renderedPaddles.forEach((p) => p.draw(ctxt));
+            drawPaddleFlashes(renderedPaddles);
 
             if (state.countdown > 0) drawCountdown(state.countdown);
           }
-        }
-
-        if (uiState === UIState.PAUSED) {
-          ctxt.font = "48px serif";
-          ctxt.fillStyle = "white";
-          ctxt.textAlign = "center";
-          if (mode === "single") ctxt.fillText("Paused", w / 2, h / 2 - h / 10);
-          ui.surrenderBtn.draw(mode === "single" ? "Give Up" : "Surrender", "30px serif");
-          ui.continueBtn.draw("Continue", "30px serif");
-        } else if (uiState === UIState.GAME_OVER) {
-          ctxt.font = "48px serif";
-          ctxt.fillStyle = "white";
-          ctxt.textAlign = "center";
-          const msg = mode === "single" ? `Final Score: ${game.getScore()}` : winnerText;
-          ctxt.fillText(msg, w / 2, h / 2 - h / 10);
-          ui.endRestartBtn.draw(mode === "single" ? "Restart" : "Re-challenge", "30px serif");
         }
       }
 
       requestAnimationFrame(render);
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       canvas.width = Game.WIDTH;
       canvas.height = Game.HEIGHT;
-      initLayout();
+      await document.fonts.ready;
+      setUIState(UIState.MENU);
       requestAnimationFrame(render);
     });
   </script>
