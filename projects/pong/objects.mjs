@@ -1,6 +1,6 @@
 export class Ball {
   static RADIUS = 10;
-  static INITIAL_SPEED = 660; // 660 (equivalent to 11 px/frame at 60 fps)
+  static INITIAL_SPEED = 660; // 660 px/sec (equivalent to 11 px/frame at 60 fps)
 
   #x;
   #y;
@@ -26,11 +26,15 @@ export class Ball {
 
   draw(ctxt) {
     ctxt.save();
+
+    ctxt.shadowColor = "rgba(255, 255, 255, 0.85)";
+    ctxt.shadowBlur = 14;
+    ctxt.fillStyle = "#ffffff";
+
     ctxt.beginPath();
     ctxt.arc(this.#x, this.#y, Ball.RADIUS, 0, Math.PI * 2, true);
-    ctxt.closePath();
-    ctxt.fillStyle = "white";
     ctxt.fill();
+
     ctxt.restore();
   }
 
@@ -41,45 +45,6 @@ export class Ball {
 
   toJSON() {
     return { x: this.#x, y: this.#y, vx: this.#vx, vy: this.#vy };
-  }
-}
-
-export class Button {
-  #x;
-  #y;
-  #width;
-  #height;
-  #ctxt;
-
-  constructor(ctxt, x, y, width, height) {
-    this.#ctxt = ctxt;
-    this.#x = x;
-    this.#y = y;
-    this.#width = width;
-    this.#height = height;
-  }
-
-  isClicked(mouseX, mouseY) {
-    return (
-      mouseX >= this.#x &&
-      mouseX <= this.#x + this.#width &&
-      mouseY >= this.#y &&
-      mouseY <= this.#y + this.#height
-    );
-  }
-
-  draw(text, font) {
-    this.#ctxt.save();
-    this.#ctxt.fillStyle = "black";
-    this.#ctxt.fillRect(this.#x, this.#y, this.#width, this.#height);
-    this.#ctxt.strokeStyle = "white";
-    this.#ctxt.strokeRect(this.#x, this.#y, this.#width, this.#height);
-    this.#ctxt.font = font;
-    this.#ctxt.fillStyle = "white";
-    this.#ctxt.textAlign = "center";
-    this.#ctxt.textBaseline = "middle";
-    this.#ctxt.fillText(text, this.#x + this.#width / 2, this.#y + this.#height / 2);
-    this.#ctxt.restore();
   }
 }
 
@@ -117,8 +82,38 @@ export class Paddle {
 
   draw(ctxt) {
     ctxt.save();
-    ctxt.fillStyle = "#e61e21";
-    ctxt.fillRect(this.#x, this.#y, this.#width, this.#height);
+
+    const x = this.#x;
+    const y = this.#y;
+    const w = this.#width;
+    const h = this.#height;
+    const isLeft = (this.#type === "left");
+
+    const grad = ctxt.createLinearGradient(x, 0, x + w, 0);
+    if (isLeft) {
+      grad.addColorStop(0, "#6b0f12");
+      grad.addColorStop(1, "#e61e21");
+    } else {
+      grad.addColorStop(0, "#e61e21");
+      grad.addColorStop(1, "#6b0f12");
+    }
+    ctxt.fillStyle = grad;
+    ctxt.fillRect(x, y, w, h);
+
+    const edgeWidth = 3;
+    ctxt.fillStyle = "#ff6b6e";
+    ctxt.fillRect(isLeft ? x + w - edgeWidth : x, y, edgeWidth, h);
+
+    const notchHeight = 14;
+    const notchWidth = 4;
+    ctxt.fillStyle = "#0a0a0c";
+    ctxt.fillRect(
+      isLeft ? x + 4 : x + w - 4 - notchWidth,
+      y + h / 2 - notchHeight / 2,
+      notchWidth,
+      notchHeight
+    );
+
     ctxt.restore();
   }
 
