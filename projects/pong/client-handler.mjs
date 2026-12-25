@@ -23,6 +23,7 @@ export class ClientHandler {
 
   disconnect() {
     this.#socket?.disconnect();
+    this.#socket?.removeAllListeners();
   }
 
   checkSeed(seed) {
