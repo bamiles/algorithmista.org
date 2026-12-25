@@ -191,8 +191,8 @@ export class Game {
 
         let speed = Math.hypot(ballVx, ballVy);
         this.#score += 1;
-        if (this.#score % 10 === 0 && this.#score <= 100) {
-          speed *= 1.05;
+        if (this.#score % 10 === 0 && this.#score <= 200) {
+          speed *= 1.045;
           for (const p of this.#paddles) {
             p.setSpeed(p.getSpeed() * 1.025);
           }
