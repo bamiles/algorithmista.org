@@ -28,9 +28,10 @@
     }
     .game-container {
       position: relative;
-      max-width: 100vw;
-      max-height: 100vh;
-      aspect-ratio: 16 / 9;
+      width: min(var(--game-width), calc(100vh * var(--game-ratio)), 95vw);
+      aspect-ratio: var(--game-ratio);
+      background: #0a0a0c;
+      visibility: hidden;
     }
     canvas {
       display: block;
@@ -238,11 +239,11 @@
   </style>
 </head>
 <body>
-  <div class="game-container">
+  <div id="game-container" class="game-container">
     <canvas id="gameField"></canvas>
 
     <!-- Main Menu -->
-    <div id="menuScreen" class="overlay">
+    <div id="menuScreen" class="overlay hidden">
       <h1>Impongsible</h1>
       <div class="btn-row">
         <button id="playSoloBtn">Solo</button>
@@ -276,8 +277,7 @@
       <p id="mySeedText">Generating seed...</p>
       <input type="text" id="seedTextBox" placeholder="Enter your opponent's seed..." />
       <button id="startMultiBtn">Start</button>
-      <p id="seedErrorText" class="error-text"></p>
-      <p id="serverErrorText" class="error-text"></p>
+      <p id="lobbyErrorText" class="error-text"></p>
     </div>
 
     <!-- Pause / Escape Menu -->
@@ -330,8 +330,7 @@
     };
     const seedInput = document.getElementById("seedTextBox");
     const mySeedText = document.getElementById("mySeedText");
-    const seedErrorText = document.getElementById("seedErrorText");
-    const serverErrorText = document.getElementById("serverErrorText");
+    const lobbyErrorText = document.getElementById("lobbyErrorText");
     const pauseTitle = document.getElementById("pauseTitle");
     const surrenderBtn = document.getElementById("surrenderBtn");
     const gameOverTitle = document.getElementById("gameOverTitle");
@@ -396,7 +395,7 @@
     async function openLobby() {
       mode = "multi";
       seedInput.value = "";
-      seedErrorText.textContent = "";
+      lobbyErrorText.textContent = "";
       setUIState(UIState.LOBBY);
 
       try {
@@ -412,8 +411,7 @@
               mySeedText.textContent = `Your seed: ${seed}`;
             },
             onInvalidSeed: () => {
-              if (serverErrorText.textContent != "") serverErrorText.textContent = "";
-              seedErrorText.textContent = "Incorrect seed. Please try again!";
+              lobbyErrorText.textContent = "Incorrect seed. Please try again!";
             },
             onGameInit: (initState, assignedSide) => {
               side = assignedSide;
@@ -459,8 +457,7 @@
             },
           }, SERVER_URL);
         } else {
-          if (seedErrorText.textContent != "") seedErrorText.textContent = "";
-          serverErrorText.textContent = "Failed to start server. Refresh page and try again.";
+          lobbyErrorText.textContent = "Failed to start server. Refresh page and try again.";
           console.log(res.status);
         }
       } catch (err) {
@@ -871,8 +868,20 @@
     window.addEventListener("DOMContentLoaded", async () => {
       canvas.width = Game.WIDTH;
       canvas.height = Game.HEIGHT;
-      await document.fonts.ready;
+
+      const container = document.getElementById("game-container");
+      container.style.setProperty("--game-width", `${Game.WIDTH}px`);
+      container.style.setProperty("--game-ratio", `${Game.WIDTH} / ${Game.HEIGHT}`);
+
+      // 2. Force-load "Modern Future" even while overlays are display: none
+      await Promise.race([
+        document.fonts.load('1em "Modern Future"'),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ]);
+
+      // 3. Draw the arena, reveal the menu and container together, then start rendering
       setUIState(UIState.MENU);
+      container.style.visibility = "visible";
       requestAnimationFrame(render);
     });
   </script>
